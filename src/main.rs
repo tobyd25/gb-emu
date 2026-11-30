@@ -1,5 +1,6 @@
 mod bus;
 mod cpu;
+mod ppu;
 mod gameboy;
 
 use gameboy::GameBoy;

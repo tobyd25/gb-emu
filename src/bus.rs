@@ -1,5 +1,7 @@
 //! The memory bus. Everything the CPU reads or writes goes through here,
-//! so this is where PPU/APU/joypad/timer registers get routed later.
+//! so this is where APU/joypad/timer registers get routed later.
+
+use crate::ppu::Ppu;
 
 pub const ROM_END: u16 = 0x7FFF; // 0x0000-0x7FFF: cartridge ROM
 pub const VRAM_START: u16 = 0x8000; // 0x8000-0x9FFF: video RAM (PPU later)
