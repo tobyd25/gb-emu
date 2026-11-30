@@ -101,3 +101,13 @@ src/
 - [ ] Cartridge header parsing and memory bank controllers (MBC1+)
 - [ ] Joypad input
 - [ ] APU (sound)
+
+## License
+ 
+Distributed under the MIT License. See [`LICENSE`](LICENSE) for details.
+ 
+## Acknowledgements
+ 
+- [Pan Docs](https://gbdev.io/pandocs/), the definitive Game Boy technical reference
+- [Game Boy opcode table](https://gbdev.io/gb-opcodes/optables/)
+- Blargg's Game Boy test ROMs
