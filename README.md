@@ -93,11 +93,11 @@ src/
 - [x] Project structure, memory bus, and CPU registers/flags
 - [x] Fetch-decode-execute loop with a small opcode subset
 - [x] CLI with usage message and demo program
+- [ ] PPU (graphics) and display output
 - [ ] Complete base instruction set (8-bit loads, ALU, jumps, stack)
 - [ ] `0xCB`-prefixed instructions
 - [ ] Interrupts and timers
 - [ ] Pass Blargg's `cpu_instrs` test ROMs
 - [ ] Cartridge header parsing and memory bank controllers (MBC1+)
-- [ ] PPU (graphics) and display output
 - [ ] Joypad input
 - [ ] APU (sound)
