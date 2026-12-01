@@ -82,6 +82,8 @@ src/
 └── cpu/
     ├── mod.rs       # Fetch, decode, execute
     └── registers.rs # 8-bit/16-bit registers and flags
+└── ppu/
+    └── mod.rs        # Ppu struct, registers, mode/timing state machine
 ```
 
 - **`Cpu`** executes one instruction per `step(&mut bus)` call and returns the T-cycles it consumed.
