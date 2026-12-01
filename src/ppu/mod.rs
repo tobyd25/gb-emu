@@ -75,19 +75,62 @@ impl Ppu {
         }
     }
 
+    pub fn read_vram(&self, addr: u16) -> u8 {
+        let offset = (addr - 0x8000) as usize;
+        debug_assert!(((offset as usize) < self.vram.len()), "Out of bounds VRAM read at {:04X}", addr);
+
+        if offset < self.vram.len() {
+            self.vram[offset]
+        } else {
+            0xFF
+        }
+    }
+
     pub fn write_vram(&mut self, addr: u16, value: u8) {
         let offset = (addr - 0x8000) as usize;
+        debug_assert!(((offset as usize) < self.vram.len()), "Out of bounds VRAM write at {:04X}", addr);
+
         if offset < self.vram.len() {
             self.vram[offset] = value;
         }
-        // Do nothing if address it out of range
+    }
+    
+    pub fn read_oam(&self, addr: u16) -> u8 {
+        let offset = (addr - 0xFE00) as usize;
+        debug_assert!(((offset as usize) < self.oam.len()), "Out of bounds OAM read at {:04X}", addr);
+        
+        if offset < self.oam.len() {
+            self.oam[offset]
+        } else {
+            0xFF
+        }
     }
     
     pub fn write_oam(&mut self, addr: u16, value: u8) {
         let offset = (addr - 0xFE00) as usize;
+        debug_assert!(((offset as usize) < self.oam.len()), "Out of bounds OAM write at {:04X}", addr);
+
         if offset < self.oam.len() {
             self.oam[offset] = value;
         }
-        // Do nothing if address it out of range
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn read_write_vram() {
+        let mut ppu = Ppu::new();
+        ppu.write_vram(0x8000, 0x12);
+        assert_eq!(ppu.read_vram(0x8000), 0x12);
+    }
+
+    #[test]
+    fn read_write_oam() {
+        let mut ppu = Ppu::new();
+        ppu.write_oam(0xFE00, 0x12);
+        assert_eq!(ppu.read_oam(0xFE00), 0x12);
     }
 }
