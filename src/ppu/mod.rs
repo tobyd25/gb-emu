@@ -27,8 +27,8 @@ impl Ppu {
         }
     }
 
-    pub fn step(&mut self, cpu_cycles: u64) {
-        self.cycle_counter += cpu_cycles;
+    pub fn step(&mut self, cpu_cycles: u8) {
+        self.cycle_counter += cpu_cycles as u64;
 
         loop { // Loop in case CPU instruction takes many cycles
             match self.mode {

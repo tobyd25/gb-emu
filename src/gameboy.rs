@@ -19,6 +19,7 @@ impl GameBoy {
     /// Execute one CPU instruction; returns the T-cycles it took.
     pub fn step(&mut self) -> u8 {
         let cycles = self.cpu.step(&mut self.bus);
+        self.bus.ppu.step(cycles);
         cycles
     }
 }

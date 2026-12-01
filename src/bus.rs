@@ -12,7 +12,7 @@ pub const IO_START: u16 = 0xFF00; // 0xFF00-0xFF7F: I/O registers (APU, PPU, ...
 
 pub struct Bus {
     memory: [u8; 0x10000],
-    ppu: Ppu,
+    pub ppu: Ppu,
 }
 
 impl Bus {
