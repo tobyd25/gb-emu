@@ -2,6 +2,7 @@ mod bus;
 mod cpu;
 mod ppu;
 mod gameboy;
+mod window;
 
 use gameboy::GameBoy;
 use std::{env, fs, process};
@@ -37,6 +38,7 @@ fn demo_rom() -> Vec<u8> {
 fn main() {
     let mut gb = GameBoy::new();
 
+    
     match env::args().nth(1) {
         Some(path) => {
             let rom = fs::read(&path).expect("could not read ROM file");
@@ -48,12 +50,6 @@ fn main() {
             gb.load_rom(&demo_rom());
         }
     }
-
-    // The main loop: one CPU instruction per iteration.
-    while !gb.cpu.halted {
-        gb.step();
-    }
-
-    println!("Halted after {} cycles.", gb.cpu.cycles);
-    println!("{:#?}", gb.cpu.regs);
+    
+    window::run_gameboy(gb).unwrap();
 }
