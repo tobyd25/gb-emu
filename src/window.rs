@@ -116,7 +116,7 @@ impl ApplicationHandler for EmulatorWindow {
                 }
             }
             WindowEvent::RedrawRequested => {
-                if let Some(pixels) = &self.pixels {
+                if let Some(pixels) = &mut self.pixels {
 
                     // The main loop: steps until PPU wants to draw.
                     // Temporarily runs 1000 instructions between draws.
@@ -127,15 +127,25 @@ impl ApplicationHandler for EmulatorWindow {
                                 println!("{:#?}", self.gb.cpu.regs);
                                 self.has_printed_halt = true;
                             }
-                            break;
+                            // break;
                         }
                         self.gb.step();
+
                     }
+
+                    let frame = pixels.frame_mut();
+                    let framebuffer = self.gb.get_framebuffer();
+                    frame.copy_from_slice(framebuffer);
                     
                     if let Err(err) = pixels.render() {
                         eprintln!("Failed to render pixels frame: {err}");
                         event_loop.exit();
                     }
+                }
+
+                // Keep emulator running
+                if let Some(window) = &self.window {
+                    window.request_redraw();
                 }
             }
             _ => {}

@@ -22,4 +22,8 @@ impl GameBoy {
         self.bus.ppu.step(cycles);
         cycles
     }
+
+    pub fn get_framebuffer(&self) -> &Vec<u8> {
+        self.bus.ppu.get_framebuffer()
+    }
 }
