@@ -16,10 +16,7 @@ mod constants;
 use std::{env, fs};
 
 use gameboy::GameBoy;
-use constants::{GAMEBOY_SCREEN_WIDTH, GAMEBOY_SCREEN_HEIGHT};
-use sdl2::pixels::Color;
-
-use crate::constants::DEFAULT_WINDOW_SCALE;
+use constants::{GAMEBOY_SCREEN_WIDTH, GAMEBOY_SCREEN_HEIGHT, DEFAULT_WINDOW_SCALE};
 
 const NAME: &str = env!("CARGO_PKG_NAME");
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -85,15 +82,15 @@ fn main() {
                     }
                 }
 
-                if gb.cpu.halted && !halt_message_printed {
-                    println!("Halted after {} cycles.", gb.cpu.cycles);
-                    println!("{:#?}", gb.cpu.regs);
-                    halt_message_printed = true;
-                }
                 gb.step();
-
-                canvas.set_draw_color(Color::BLACK);
-                canvas.clear();
+                while !gb.frame_ready() {
+                    if gb.cpu.halted && !halt_message_printed {
+                        println!("Halted after {} cycles.", gb.cpu.cycles);
+                        println!("{:#?}", gb.cpu.regs);
+                        halt_message_printed = true;
+                    }
+                    gb.step();
+                }
 
                 let framebuffer = gb.framebuffer();
                 texture.update(None, framebuffer, (GAMEBOY_SCREEN_WIDTH * 4) as usize)

@@ -81,4 +81,8 @@ impl Ppu {
             break;
         }
     }
+
+    pub fn mode(&self) -> &PpuMode {
+        &self.mode
+    }
 }

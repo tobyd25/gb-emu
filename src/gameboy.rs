@@ -8,7 +8,7 @@
 
 use crate::memory::Memory;
 use crate::cpu::Cpu;
-use crate::ppu::Ppu;
+use crate::ppu::{Ppu, PpuMode};
 use crate::renderer::Renderer;
 
 /// Top-level machine: owns every component and drives them together.
@@ -42,5 +42,9 @@ impl GameBoy {
 
     pub fn framebuffer(&self) -> &Vec<u8> {
         self.renderer.get_framebuffer()
+    }
+
+    pub fn frame_ready(&self) -> bool {
+        self.ppu.mode() == &PpuMode::VBlank
     }
 }
