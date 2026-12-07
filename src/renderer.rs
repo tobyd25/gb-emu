@@ -52,7 +52,7 @@ impl Renderer {
     
     fn write_color_pixel(&mut self, x: usize, y: usize, palette_color: u8) {
         let pixel_idx = y * SCREEN_W + x;
-        let buffer_idx = pixel_idx * COLOR_CHANNELS; // 4 channels in ARGB
+        let buffer_idx = pixel_idx * COLOR_CHANNELS;
     
         for (i, channel_value) in DMG_PALETTE[palette_color as usize].iter().enumerate() {
             self.framebuffer[buffer_idx + i] = *channel_value;

@@ -66,6 +66,15 @@ fn main() {
 
             let mut halt_message_printed = false;
 
+            let texture_creator = canvas.texture_creator();
+            let mut texture = texture_creator.create_texture_streaming(
+                // tell SDL2 its ARGB instead of RGBA to fix a byte-order mismatch between 
+                // the framebuffer and the GPU
+                sdl2::pixels::PixelFormatEnum::ARGB8888, 
+                GAMEBOY_SCREEN_WIDTH as u32, 
+                GAMEBOY_SCREEN_HEIGHT as u32
+            ).expect("Failed to create texture");
+
             'running: loop {
                 for event in event_pump.poll_iter() {
                     match event {
@@ -85,6 +94,11 @@ fn main() {
 
                 canvas.set_draw_color(Color::BLACK);
                 canvas.clear();
+
+                let framebuffer = gb.framebuffer();
+                texture.update(None, framebuffer, (GAMEBOY_SCREEN_WIDTH * 4) as usize)
+                    .expect("Failed to update texture");
+                canvas.copy(&texture, None, None).expect("Failed to copy texture");
 
                 canvas.present();
             }

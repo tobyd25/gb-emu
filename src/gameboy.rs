@@ -40,7 +40,7 @@ impl GameBoy {
         cycles
     }
 
-    pub fn get_framebuffer(&self) -> &Vec<u8> {
+    pub fn framebuffer(&self) -> &Vec<u8> {
         self.renderer.get_framebuffer()
     }
 }
