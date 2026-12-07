@@ -19,6 +19,8 @@ use gameboy::GameBoy;
 use constants::{GAMEBOY_SCREEN_WIDTH, GAMEBOY_SCREEN_HEIGHT};
 use sdl2::pixels::Color;
 
+use crate::constants::DEFAULT_WINDOW_SCALE;
+
 const NAME: &str = env!("CARGO_PKG_NAME");
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -45,12 +47,15 @@ fn main() {
     let sdl_context = sdl2::init().expect("Failed to initialize SDL2.");
     let video_subsystem = sdl_context.video().expect("Failed to initialize SDL2 Video.");
     let window = video_subsystem
-        .window("gb-emu", GAMEBOY_SCREEN_WIDTH as u32, GAMEBOY_SCREEN_HEIGHT as u32)
+        .window("gb-emu", (GAMEBOY_SCREEN_WIDTH * DEFAULT_WINDOW_SCALE) as u32, (GAMEBOY_SCREEN_HEIGHT * DEFAULT_WINDOW_SCALE) as u32)
         .position_centered()
+        .resizable()
         .build()
         .expect("Failed to build window.");
     
     let mut canvas = window.into_canvas().build().expect("Failed to build canvas.");
+    canvas.set_logical_size(GAMEBOY_SCREEN_WIDTH as u32, GAMEBOY_SCREEN_HEIGHT as u32).expect("Failed to set logical size in canvas.");
+
     let mut event_pump = sdl_context.event_pump().expect("Failed to create event pump");
 
     match env::args().nth(1) {

@@ -8,3 +8,4 @@
 
 pub const GAMEBOY_SCREEN_WIDTH: usize = 160;
 pub const GAMEBOY_SCREEN_HEIGHT: usize = 144;
+pub const DEFAULT_WINDOW_SCALE: usize = 4;
