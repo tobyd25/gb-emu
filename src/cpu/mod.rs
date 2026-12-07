@@ -7,6 +7,7 @@
 */
 
 pub mod registers;
+mod alu;
 
 use crate::memory::Memory;
 use registers::{Registers, FLAG_H, FLAG_N, FLAG_Z};
