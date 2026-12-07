@@ -3,13 +3,14 @@
 
 # gb-emu
 
-An emulator for the Nintendo  Game Boy (DMG) written in Rust.
+An emulator for the Nintendo Game Boy (DMG) written in Rust.
 
 ---
 
 ## Prerequisites
 
 - [Rust toolchain](https://rustup.rs/)
+- SDL2
 
 ## Usage
 
@@ -27,19 +28,20 @@ cargo run -- path/to/game.gb
 ```
 
 ## Controls
+
 > [!NOTE]
 > Joypad input and a display window are not implemented yet. The table below is the planned default mapping.
 
 | Game Boy button | Keyboard key |
-|---|---|
-| D-Pad Up | `W` |
-| D-Pad Down | `S` |
-| D-Pad Left | `A` |
-| D-Pad Right | `D` |
-| A | `←` |
-| B | `↓` |
-| Start | `X` |
-| Select | `Z` |
+| --------------- | ------------ |
+| D-Pad Up        | `W`          |
+| D-Pad Down      | `S`          |
+| D-Pad Left      | `A`          |
+| D-Pad Right     | `D`          |
+| A               | `←`          |
+| B               | `↓`          |
+| Start           | `X`          |
+| Select          | `Z`          |
 
 ## Testing
 
@@ -50,5 +52,5 @@ cargo test
 ```
 
 ## License
- 
+
 Distributed under the Mozilla Public License version 2.0. See [`LICENSE`](LICENSE) for details.

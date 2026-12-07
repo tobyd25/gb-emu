@@ -11,10 +11,13 @@ mod cpu;
 mod memory;
 mod ppu;
 mod renderer;
+mod constants;
 
 use std::{env, fs};
 
 use gameboy::GameBoy;
+use constants::{GAMEBOY_SCREEN_WIDTH, GAMEBOY_SCREEN_HEIGHT};
+use sdl2::pixels::Color;
 
 const NAME: &str = env!("CARGO_PKG_NAME");
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -32,12 +35,23 @@ fn print_usage() {
     eprintln!("EXAMPLE:");
     eprintln!("    cargo run -- rom.gb");
     eprintln!();
-    eprintln!("No ROM path was provided; running the built-in demo program instead.");
+    eprintln!("No ROM path was provided.");
     eprintln!();
 }
 
 fn main() {
     let mut gb = GameBoy::new();
+
+    let sdl_context = sdl2::init().expect("Failed to initialize SDL2.");
+    let video_subsystem = sdl_context.video().expect("Failed to initialize SDL2 Video.");
+    let window = video_subsystem
+        .window("gb-emu", GAMEBOY_SCREEN_WIDTH as u32, GAMEBOY_SCREEN_HEIGHT as u32)
+        .position_centered()
+        .build()
+        .expect("Failed to build window.");
+    
+    let mut canvas = window.into_canvas().build().expect("Failed to build canvas.");
+    let mut event_pump = sdl_context.event_pump().expect("Failed to create event pump");
 
     match env::args().nth(1) {
         Some(path) => {
@@ -45,13 +59,29 @@ fn main() {
             gb.load_rom(&rom);
             println!("Loaded {} ({} bytes)", path, rom.len());
 
-            loop {
-                if gb.cpu.halted {
+            let mut halt_message_printed = false;
+
+            'running: loop {
+                for event in event_pump.poll_iter() {
+                    match event {
+                        sdl2::event::Event::Quit {..} => {
+                            break 'running;
+                        }
+                        _ => {}
+                    }
+                }
+
+                if gb.cpu.halted && !halt_message_printed {
                     println!("Halted after {} cycles.", gb.cpu.cycles);
                     println!("{:#?}", gb.cpu.regs);
-                    break;
+                    halt_message_printed = true;
                 }
                 gb.step();
+
+                canvas.set_draw_color(Color::BLACK);
+                canvas.clear();
+
+                canvas.present();
             }
         }
         None => {
