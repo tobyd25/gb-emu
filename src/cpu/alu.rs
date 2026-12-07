@@ -8,9 +8,9 @@
 
 use crate::{cpu::{Registers, registers::{FLAG_C, FLAG_H, FLAG_N, FLAG_Z}}, memory::Memory};
 
-// y = opcode & 0b00111000
-pub fn alu(regs: &mut Registers, memory: &Memory, y: u8, value: u8) {
-    match y {
+pub fn alu(regs: &mut Registers, memory: &Memory, opcode: u8, value: u8) -> u8 {
+    let bits543 = (opcode & 0b00111000) >> 3;
+    match bits543 {
         0 => add(regs, value),  // 0x80-0x87
         1 => adc(regs, value),  // 0x88-0x8F
         2 => sub(regs, value),  // 0x90-0x97
@@ -18,10 +18,13 @@ pub fn alu(regs: &mut Registers, memory: &Memory, y: u8, value: u8) {
         4 => and(regs, value),  // 0xA0-0xA7
         5 => xor(regs, value),  // 0xA8-0xAF
         6 => or(regs, value),   // 0xB0-0xB7
-        _ => {                  // 0xB8-0xBF
-            debug_assert_eq!(y, 7, "Warning: ALU given invalid y: {}", y);
-            cp(regs, value)
-        }
+        _ => cp(regs, value)    // 0xB8-0xBF
+    }
+
+    match opcode & 0x0F {
+        0x06 => 8,
+        0x0E => 8,
+        _ => 4
     }
 }
 
@@ -156,12 +159,12 @@ mod tests {
 
     #[test]
     fn add_and_adc() {
-        check(0, &[
+        check(0 << 3, &[
             (0x3A, 0xC6, false, 0x00, true, false, true, true), // zero, half carry, carry
             (0x0F, 0x01, false, 0x10, false, false, true, false), // half carry only
             (0x01, 0x01, false, 0x02, false, false, false, false),
         ]);
-        check(1, &[
+        check(1 << 3, &[
             (0xE1, 0x0F, true, 0xF1, false, false, true, false),
             (0xFF, 0x00, true, 0x00, true, false, true, true), // carry-in alone causes carry
         ]);
@@ -169,12 +172,12 @@ mod tests {
 
     #[test]
     fn sub_and_sbc() {
-        check(2, &[
+        check(2 << 3, &[
             (0x3E, 0x3E, false, 0x00, true, true, false, false),
             (0x10, 0x01, false, 0x0F, false, true, true, false), // half borrow
             (0x00, 0x01, false, 0xFF, false, true, true, true),  // borrow
         ]);
-        check(3, &[
+        check(3 << 3, &[
             (0x10, 0x0F, true, 0x00, true, true, true, false),
             (0x00, 0x00, true, 0xFF, false, true, true, true),
         ]);
@@ -182,14 +185,14 @@ mod tests {
 
     #[test]
     fn logic_ops() {
-        check(4, &[(0xF0, 0x0F, false, 0x00, true, false, true, false)]); // and
-        check(5, &[(0xFF, 0xFF, false, 0x00, true, false, false, false)]); // xor
-        check(6, &[(0x0F, 0xF0, false, 0xFF, false, false, false, false)]); // or
+        check(4 << 3, &[(0xF0, 0x0F, false, 0x00, true, false, true, false)]); // and
+        check(5 << 3, &[(0xFF, 0xFF, false, 0x00, true, false, false, false)]); // xor
+        check(6 << 3, &[(0x0F, 0xF0, false, 0xFF, false, false, false, false)]); // or
     }
 
     #[test]
     fn cp_leaves_a_unchanged() {
-        check(7, &[
+        check(7 << 3, &[
             (0x3C, 0x2F, false, 0x3C, false, true, true, false),
             (0x3C, 0x3C, false, 0x3C, true, true, false, false),
             (0x10, 0x20, false, 0x10, false, true, false, true),
@@ -199,13 +202,13 @@ mod tests {
     #[test]
     fn dispatch_selects_operation_by_y() {
         // Each row exercises a different y value through alu().
-        check(0, &[(0x10, 0x05, false, 0x15, false, false, false, false)]);
-        check(1, &[(0x10, 0x05, true, 0x16, false, false, false, false)]);
-        check(2, &[(0x10, 0x05, false, 0x0B, false, true, true, false)]);
-        check(3, &[(0x10, 0x05, true, 0x0A, false, true, true, false)]);
-        check(4, &[(0xF0, 0x3C, false, 0x30, false, false, true, false)]);
-        check(5, &[(0xFF, 0x0F, false, 0xF0, false, false, false, false)]);
-        check(6, &[(0x0F, 0xF0, false, 0xFF, false, false, false, false)]);
-        check(7, &[(0x10, 0x10, false, 0x10, true, true, false, false)]);
+        check(0 << 3, &[(0x10, 0x05, false, 0x15, false, false, false, false)]);
+        check(1 << 3, &[(0x10, 0x05, true, 0x16, false, false, false, false)]);
+        check(2 << 3, &[(0x10, 0x05, false, 0x0B, false, true, true, false)]);
+        check(3 << 3, &[(0x10, 0x05, true, 0x0A, false, true, true, false)]);
+        check(4 << 3, &[(0xF0, 0x3C, false, 0x30, false, false, true, false)]);
+        check(5 << 3, &[(0xFF, 0x0F, false, 0xF0, false, false, false, false)]);
+        check(6 << 3, &[(0x0F, 0xF0, false, 0xFF, false, false, false, false)]);
+        check(7 << 3, &[(0x10, 0x10, false, 0x10, true, true, false, false)]);
     }
 }
