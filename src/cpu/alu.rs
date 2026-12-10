@@ -8,7 +8,21 @@
 
 use crate::{cpu::{Registers, registers::{FLAG_C, FLAG_H, FLAG_N, FLAG_Z}}, memory::Memory};
 
-pub fn alu(regs: &mut Registers, memory: &Memory, opcode: u8, value: u8) -> u8 {
+pub fn alu(regs: &mut Registers, memory: &Memory, opcode: u8) -> u8 {
+    let last_3 = opcode & 0b111;
+    let hl = [regs.h, regs.l];
+    let value;
+    match last_3 {
+        0b000 => value = regs.b,
+        0b001 => value = regs.c,
+        0b010 => value = regs.d,
+        0b011 => value = regs.e,
+        0b100 => value = regs.h,
+        0b101 => value = regs.l,
+        0b110 => value = memory.read(u16::from_be_bytes(hl)),
+        _ => value = regs.a
+    }
+
     let bits543 = (opcode & 0b00111000) >> 3;
     match bits543 {
         0 => add(regs, value),  // 0x80-0x87
@@ -146,11 +160,27 @@ mod tests {
         assert_eq!(regs.f & FLAG_C != 0, c, "C flag wrong: {ctx}");
     }
 
+    fn write_to_reg(regs: &mut Registers, memory: &mut Memory, opcode: u8, value: u8) {
+        let last_3 = opcode & 0b111;
+        let hl = [regs.h, regs.l];
+        match last_3 {
+            0b000 => regs.b = value,
+            0b001 => regs.c = value,
+            0b010 => regs.d = value,
+            0b011 => regs.e = value,
+            0b100 => regs.h = value,
+            0b101 => regs.l = value,
+            0b110 => memory.write(u16::from_be_bytes(hl), value),
+            _ => regs.a = value
+        }
+    }
+
     fn check(y: u8, cases: &[(u8, u8, bool, u8, bool, bool, bool, bool)]) {
         for &(a, v, carry, expected, z, n, h, c) in cases {
             let mut regs = regs_with_flags(a, false, false, false, carry);
             let mut memory = Memory::new();
-            alu(&mut regs, &mut memory, y, v);
+            write_to_reg(&mut regs, &mut memory, y, v);
+            alu(&mut regs, &memory, y);
             let ctx = format!("y={y} a={a:#04x} v={v:#04x} carry={carry}");
             assert_eq!(regs.a, expected, "wrong result: {ctx}");
             assert_flags(&regs, z, n, h, c, &ctx);
