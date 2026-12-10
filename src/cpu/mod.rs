@@ -7,8 +7,9 @@
 */
 
 pub mod registers;
+mod alu;
 
-use crate::memory::Memory;
+use crate::{cpu::alu::alu, memory::Memory};
 use registers::{Registers, FLAG_H, FLAG_N, FLAG_Z};
 
 pub struct Cpu {
@@ -79,6 +80,9 @@ impl Cpu {
                 // HALT
                 self.halted = true;
                 4
+            }
+            0x70..0xBF => {
+                alu(&mut self.regs, &memory, opcode)
             }
             0xC3 => {
                 // JP a16
