@@ -9,7 +9,7 @@
 pub mod registers;
 mod alu;
 
-use crate::{cpu::alu::alu, memory::Memory};
+use crate::{cpu::{alu::alu, registers::FLAG_C}, memory::Memory};
 use registers::{Registers, FLAG_H, FLAG_N, FLAG_Z};
 
 pub struct Cpu {
@@ -65,6 +65,10 @@ impl Cpu {
                 // LD B, d8
                 self.regs.b = self.fetch_byte(memory);
                 8
+            }
+            0x18 | 0x20 | 0x28 | 0x30 | 0x38 => {
+                let v = self.fetch_byte(memory);
+                self.jr(opcode, v)
             }
             0x3C => {
                 // INC A
@@ -124,6 +128,28 @@ impl Cpu {
         self.regs.set_flag(FLAG_N, false);
         self.regs.set_flag(FLAG_H, (v & 0x0F) == 0x0F);
         result
+    }
+
+    fn jr(&mut self, opcode: u8, v: u8) -> u8 {
+        let mut jump: bool = false;
+        match opcode {
+            0x18 => jump = true,
+            0x20 => jump = !self.regs.flag(FLAG_Z),
+            0x28 => jump = self.regs.flag(FLAG_Z),
+            0x30 => jump = !self.regs.flag(FLAG_C),
+            0x38 => jump = self.regs.flag(FLAG_C),
+            _ => {}
+        }
+
+        match jump {
+            true => {
+                self.regs.pc += v as u16;
+                12
+            }
+            false => {
+                8
+            }
+        }
     }
 }
 
