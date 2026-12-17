@@ -50,10 +50,15 @@ impl Cpu {
     fn execute(&mut self, opcode: u8, memory: &mut Memory) -> u8 {
         match opcode {
             0x00 => 4, // NOP
-            0x01 => {
-                // LD BC, d16
+            0x01 | 0x11 | 0x21 | 0x31 => {
                 let v = self.fetch_word(memory);
-                self.regs.set_bc(v);
+                match opcode {
+                    0x01 => self.regs.set_bc(v),
+                    0x11 => self.regs.set_de(v),
+                    0x21 => self.regs.set_hl(v),
+                    0x31 => self.regs.sp = v,
+                    _ => {}
+                }
                 12
             }
             0x04 => {
@@ -65,6 +70,11 @@ impl Cpu {
                 // LD B, d8
                 self.regs.b = self.fetch_byte(memory);
                 8
+            }
+            0x08 => {
+                // LD [a16] SP
+                memory.write16(self.fetch_word(memory), self.regs.sp);
+                20
             }
             0x18 | 0x20 | 0x28 | 0x30 | 0x38 => {
                 let v = self.fetch_byte(memory);
