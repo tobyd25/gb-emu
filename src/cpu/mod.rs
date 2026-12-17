@@ -89,6 +89,26 @@ impl Cpu {
                 self.regs.pc = self.fetch_word(memory);
                 16
             }
+            0xE0 => {
+                // LDH [a8], A
+                memory.write(0xFF00 | self.fetch_byte(memory) as u16, self.regs.a);
+                12
+            }
+            0xE2 => {
+                // LDH [C], A
+                memory.write(0xFF00 | self.regs.c as u16, self.regs.a);
+                8
+            }
+            0xF0 => {
+                // LDH A, [a8]
+                self.regs.a = memory.read(0xFF00 | self.fetch_byte(memory) as u16);
+                12
+            }
+            0xF2 => {
+                // LDH A, [C]
+                self.regs.a = memory.read(0xFF00 | self.regs.c as u16);
+                8
+            }
             _ => panic!(
                 "Unimplemented opcode {:#04X} at PC={:#06X}",
                 opcode,
